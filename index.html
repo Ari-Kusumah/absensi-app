@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>AbsensiKu – Sistem Absensi Karyawan</title>
+  <link rel="manifest" href="/manifest.json" />
+  <meta name="theme-color" content="#1a56db" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="AbsensiKu" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :rauthDomainoot {
+      --blue: #1a56db;
+      --blue-dark: #1648c0;
+      --green: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --gray-50: #f9fafb;
+      --gray-100: #f3f4f6;
+      --gray-200: #e5e7eb;
+      --gray-400: #9ca3af;
+      --gray-600: #4b5563;
+      --gray-700: #374151;
+      --gray-900: #111827;
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--gray-100);
+      min-height: 100vh;
+      color: var(--gray-900);
+    }
+    .app { max-width: 480px; margin: 0 auto; min-height: 100vh; background: var(--gray-100); }
+
+    /* HEADER */
+    .header {
+      background: linear-gradient(135deg, #1a56db 0%, #1e40af 100%);
+      color: white;
+      padding: 20px 20px 28px;
+      border-radius: 0 0 24px 24px;
+      position: relative;
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .header-logo { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 600; }
+    .logo-icon { width: 32px; height: 32px; background: rgba(255,255,255,0.2); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+    .btn-logout { background: rgba(255,255,255,0.15); border: none; color: white; padding: 6px 12px; border-radius: 20px; font-size: 12px; cursor: pointer; }
+    .clock { font-size: 38px; font-weight: 700; letter-spacing: 1px; margin: 4px 0; }
+    .date-str { font-size: 14px; opacity: 0.85; }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 12px; padding: 5px 14px;
+      border-radius: 20px; font-size: 13px; font-weight: 500;
+    }
+    .pill-idle { background: rgba(255,255,255,0.18); color: white; }
+    .pill-in { background: #d1fae5; color: #065f46; }
+    .pill-done { background: #fef3c7; color: #92400e; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot-idle { background: rgba(255,255,255,0.6); }
+    .dot-in { background: #10b981; }
+    .dot-done { background: #f59e0b; }
+
+    /* CARDS */
+    .card {
+      background: white; border-radius: var(--radius);
+      padding: 16px 20px; margin: 0 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+    }
+    .card + .card { margin-top: 12px; }
+    .section-gap { margin-top: 16px; }
+
+    /* EMPLOYEE CARD */
+    .emp-row { display: flex; align-items: center; gap: 14px; }
+    .avatar { width: 52px; height: 52px; border-radius: 50%; background: #dbeafe; color: #1e40af; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 17px; flex-shrink: 0; }
+    .emp-name { font-size: 17px; font-weight: 600; }
+    .emp-dept { font-size: 13px; color: var(--gray-600); margin-top: 2px; }
+    .emp-id { font-size: 12px; color: var(--gray-400); margin-top: 1px; }
+    .time-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+    .time-box { background: var(--gray-50); border-radius: var(--radius-sm); padding: 10px 14px; }
+    .time-label { font-size: 11px; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px; }
+    .time-val { font-size: 18px; font-weight: 600; color: var(--gray-900); }
+
+    /* BUTTONS */
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 14px 16px 0; }
+    .btn-primary {
+      background: var(--blue); color: white; border: none;
+      padding: 16px 12px; border-radius: var(--radius);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: background 0.15s, transform 0.1s;
+    }
+    .btn-primary:hover { background: var(--blue-dark); }
+    .btn-primary:active { transform: scale(0.97); }
+    .btn-secondary {
+      background: white; color: var(--gray-700);
+      border: 1.5px solid var(--gray-200);
+      padding: 16px 12px; border-radius: var(--radius);
+      font-size: 15px; font-weight: 600; cursor: pointer;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      transition: all 0.15s; box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+    }
+    .btn-secondary:hover { background: var(--gray-50); }
+    .btn-disabled { opacity: 0.38; pointer-events: none; }
+    .btn-block {
+      width: 100%; padding: 13px; border-radius: var(--radius-sm);
+      font-size: 14px; font-weight: 600; cursor: pointer;
+      border: none; display: flex; align-items: center; justify-content: center; gap: 8px;
+    }
+    .btn-block-primary { background: var(--blue); color: white; }
+    .btn-block-outline { background: white; color: var(--gray-700); border: 1.5px solid var(--gray-200); }
+    .btn-block-danger { background: #fef2f2; color: #dc2626; border: 1.5px solid #fecaca; }
+
+    /* TABS */
+    .tabs { display: flex; margin: 16px 16px 0; background: white; border-radius: var(--radius); padding: 4px; box-shadow: 0 1px 3px rgba(0,0,0,0.07); }
+    .tab { flex: 1; padding: 9px 4px; text-align: center; font-size: 13px; font-weight: 500; color: var(--gray-400); border: none; background: none; cursor: pointer; border-radius: var(--radius-sm); transition: all 0.15s; }
+    .tab.active { background: var(--blue); color: white; }
+
+    /* LOG LIST */
+    .log-wrap { margin: 12px 16px 0; display: flex; flex-direction: column; gap: 8px; }
+    .log-item { background: white; border-radius: var(--radius-sm); padding: 12px 16px; display: flex; align-items: center; gap: 12px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .log-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+    .log-dot-in { background: var(--green); }
+    .log-dot-out { background: var(--amber); }
+    .log-dot-late { background: var(--red); }
+    .log-dot-absent { background: var(--gray-200); }
+    .log-name { font-size: 14px; font-weight: 600; }
+    .log-sub { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .log-tag { font-size: 11px; font-weight: 600; padding: 3px 10px; border-radius: 20px; white-space: nowrap; }
+    .tag-in { background: #d1fae5; color: #065f46; }
+    .tag-out { background: #fef3c7; color: #92400e; }
+    .tag-late { background: #fee2e2; color: #991b1b; }
+    .tag-absent { background: var(--gray-100); color: var(--gray-400); }
+    .tag-working { background: #dbeafe; color: #1e40af; }
+
+    /* STATS */
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { background: white; border-radius: var(--radius-sm); padding: 14px 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+    .stat-num { font-size: 28px; font-weight: 700; }
+    .stat-lbl { font-size: 12px; color: var(--gray-400); margin-top: 2px; }
+    .stat-trend { font-size: 11px; font-weight: 500; margin-top: 6px; }
+    .trend-up { color: var(--green); }
+    .trend-dn { color: var(--red); }
+    .bar-item { margin-bottom: 10px; }
+    .bar-header { display: flex; justify-content: space-between; font-size: 12px; color: var(--gray-600); margin-bottom: 5px; font-weight: 500; }
+    .bar-track { background: var(--gray-100); border-radius: 4px; height: 8px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; background: var(--blue); transition: width 0.8s ease; }
+
+    /* FORM / LOGIN */
+    .login-wrap { padding: 20px 16px; }
+    .login-hero { text-align: center; margin-bottom: 28px; }
+    .hero-icon { width: 72px; height: 72px; background: #dbeafe; border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; }
+    .hero-icon svg { width: 36px; height: 36px; }
+    .login-title { font-size: 22px; font-weight: 700; }
+    .login-sub { font-size: 14px; color: var(--gray-400); margin-top: 4px; }
+    .form-label { display: block; font-size: 13px; font-weight: 600; color: var(--gray-600); margin-bottom: 6px; }
+    .form-control {
+      width: 100%; padding: 13px 14px;
+      border: 1.5px solid var(--gray-200); border-radius: var(--radius-sm);
+      font-size: 15px; color: var(--gray-900); background: white;
+      transition: border-color 0.15s;
+    }
+    .form-control:focus { outline: none; border-color: var(--blue); }
+    .form-group { margin-bottom: 14px; }
+    .hint-box { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: var(--radius-sm); padding: 10px 14px; margin-top: 14px; font-size: 13px; color: #1e40af; line-height: 1.5; }
+
+    /* TOAST */
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #1e293b; color: white;
+      padding: 11px 22px; border-radius: 24px;
+      font-size: 13px; font-weight: 500;
+      opacity: 0; transition: opacity 0.25s;
+      pointer-events: none; white-space: nowrap;
+      z-index: 999; max-width: 90vw;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.3);
+    }
+    .toast.show { opacity: 1; }
+
+    /* LOADING */
+    .loading { display: flex; align-items: center; justify-content: center; min-height: 200px; flex-direction: column; gap: 12px; }
+    .spinner { width: 36px; height: 36px; border: 3px solid var(--gray-200); border-top-color: var(--blue); border-radius: 50%; animation: spin 0.8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* CONFIG */
+    .config-wrap { padding: 16px; }
+    .config-title { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
+    .config-sub { font-size: 13px; color: var(--gray-400); margin-bottom: 20px; }
+    .step { display: flex; gap: 14px; margin-bottom: 20px; }
+    .step-num { width: 32px; height: 32px; background: var(--blue); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; }
+    .step-content { padding-top: 4px; }
+    .step-title { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+    .step-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+    code { background: var(--gray-100); padding: 2px 6px; border-radius: 4px; font-size: 12px; font-family: monospace; }
+
+    .empty-state { text-align: center; padding: 32px 16px; color: var(--gray-400); }
+    .empty-icon { font-size: 40px; margin-bottom: 10px; }
+    .empty-text { font-size: 14px; }
+
+    .section-label { font-size: 12px; font-weight: 600; color: var(--gray-400); text-transform: uppercase; letter-spacing: 0.5px; margin: 16px 16px 0; }
+
+    /* MODAL */
+    .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.5); display: flex; align-items: flex-end; justify-content: center; z-index: 900; }
+    .modal { background: white; border-radius: 20px 20px 0 0; padding: 20px; width: 100%; max-width: 480px; }
+    .modal-title { font-size: 16px; font-weight: 700; margin-bottom: 14px; }
+
+    @media (min-width: 481px) {
+      .app { box-shadow: 0 0 40px rgba(0,0,0,0.12); }
+      body { padding: 20px 0; }
+    }
+  </style>
+</head>
+<body>
+<div class="app" id="app">
+  <div class="loading" id="screen-loading">
+    <div class="spinner"></div>
+    <span style="font-size:14px;color:var(--gray-400);">Memuat aplikasi...</span>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+import { getDatabase, ref, set, get, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-database.js";
+
+// ============================================================
+// KONFIGURASI FIREBASE — ganti dengan konfigurasi Anda sendiri
+// ============================================================
+const firebaseConfig = {
+  firebaseConfig = {
+  apiKey: "AIzaSyCFdQK0Bcx-VNA5kUlQEaCslj1atfSO128",
+  authDomain: "absensi-karyawan-28ae2.firebaseapp.com",
+  databaseURL: "https://absensi-karyawan-28ae2-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "absensi-karyawan-28ae2",
+  storageBucket: "absensi-karyawan-28ae2.firebasestorage.app",
+  messagingSenderId: "330748953700",
+  appId: "1:330748953700:web:875213e82c3c12b1a28b71"
+};
+};
+
+// Cek apakah Firebase sudah dikonfigurasi
+const isConfigured = !firebaseConfig.apiKey.includes("YOUR_");
+
+let db = null;
+if (isConfigured) {
+  const app = initializeApp(firebaseConfig);
+  db = getDatabase(app);
+}
+
+// ============================================================
+// DATA KARYAWAN — edit sesuai kebutuhan perusahaan Anda
+// ============================================================
+const EMPLOYEES = [
+  { id: "EMP001", name: "Muhammad Ari Kusumah",    dept: "Creative Department",         pin: "1234", avatar: "AF" },
+  { id: "EMP002", name: "Deva Dwiyana",    dept: "Marcom Department",         pin: "1234", avatar: "SR" },
+  { id: "EMP003", name: "Dian",   dept: "Department HR",    pin: "1234", avatar: "BS" },
+  { id: "EMP004", name: "Eko",   dept: "Procurement Department",  pin: "1234", avatar: "DL" },
+  { id: "EMP005", name: "Sugi",   dept: "Production Department", pin: "5678", avatar: "RP" },
+];
+
+const JAM_MASUK_BATAS = 9; // Terlambat jika masuk setelah jam 9 pagi
+
+// ============================================================
+// STATE
+// ============================================================
+let state = {
+  currentUser: null,
+  currentTab: "log",
+  todayRecords: {},
+};
+
+// ============================================================
+// UTILS
+// ============================================================
+function getTodayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function nowTimeStr() {
+  const n = new Date();
+  return String(n.getHours()).padStart(2,"0") + ":" + String(n.getMinutes()).padStart(2,"0");
+}
+
+function showToast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(() => t.classList.remove("show"), 2800);
+}
+
+function $(id) { return document.getElementById(id); }
+
+// ============================================================
+// CLOCK
+// ============================================================
+function updateClock() {
+  const el = $("header-clock");
+  const ds = $("header-date");
+  if (!el) return;
+  const now = new Date();
+  const H = String(now.getHours()).padStart(2,"0");
+  const M = String(now.getMinutes()).padStart(2,"0");
+  const S = String(now.getSeconds()).padStart(2,"0");
+  el.textContent = H + ":" + M + ":" + S;
+  const days = ["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+  const months = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  if (ds) ds.textContent = days[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+}
+setInterval(updateClock, 1000);
+
+// ============================================================
+// RENDER HELPERS
+// ============================================================
+function getStatusBadge(rec) {
+  if (!rec || !rec.checkIn) return { cls: "pill-idle", dotCls: "dot-idle", text: "Belum Absen" };
+  if (rec.checkIn && !rec.checkOut) return { cls: "pill-in", dotCls: "dot-in", text: "Sedang Bekerja" };
+  return { cls: "pill-done", dotCls: "dot-done", text: "Selesai Bekerja" };
+}
+
+function renderHeader(emp, rec) {
+  const badge = getStatusBadge(rec);
+  return `
+  <div class="header">
+    <div class="header-top">
+      <div class="header-logo">
+        <div class="logo-icon">
+          <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+        </div>
+        AbsensiKu
+      </div>
+      <button class="btn-logout" onclick="doLogout()">Keluar</button>
+    </div>
+    <div class="clock" id="header-clock">--:--:--</div>
+    <div class="date-str" id="header-date"></div>
+    <div class="status-pill ${badge.cls}">
+      <div class="dot ${badge.dotCls}"></div>
+      ${badge.text}
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// SCREEN: CONFIG (jika Firebase belum dikonfigurasi)
+// ============================================================
+function renderConfig() {
+  $("app").innerHTML = `
+  <div style="background:linear-gradient(135deg,#1a56db,#1e40af);padding:24px 20px 32px;border-radius:0 0 24px 24px;">
+    <div style="display:flex;align-items:center;gap:8px;color:white;font-size:18px;font-weight:700;margin-bottom:8px;">
+      <div style="width:32px;height:32px;background:rgba(255,255,255,0.2);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+        <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+      </div>
+      AbsensiKu
+    </div>
+    <div style="color:rgba(255,255,255,0.85);font-size:14px;">Panduan Setup Awal</div>
+  </div>
+  <div class="config-wrap">
+    <div class="config-title">Setup Firebase & Vercel</div>
+    <div class="config-sub">Ikuti langkah berikut agar aplikasi berfungsi sepenuhnya</div>
+
+    <div class="step">
+      <div class="step-num">1</div>
+      <div class="step-content">
+        <div class="step-title">Buat proyek Firebase</div>
+        <div class="step-desc">Buka <strong>console.firebase.google.com</strong> → klik <em>Add project</em> → beri nama → nonaktifkan Google Analytics → klik <em>Create project</em>.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">2</div>
+      <div class="step-content">
+        <div class="step-title">Aktifkan Realtime Database</div>
+        <div class="step-desc">Di sidebar Firebase → <em>Build → Realtime Database → Create database</em>. Pilih region <strong>asia-southeast1</strong>. Pilih <em>Start in test mode</em> → Enable.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">3</div>
+      <div class="step-content">
+        <div class="step-title">Salin konfigurasi Firebase</div>
+        <div class="step-desc">Di Firebase → <em>Project Settings → General → Your apps → Web app</em>. Salin objek <code>firebaseConfig</code> lalu ganti bagian <code>YOUR_...</code> di file <code>index.html</code> pada baris konfigurasi.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">4</div>
+      <div class="step-content">
+        <div class="step-title">Deploy ke Vercel</div>
+        <div class="step-desc">Upload folder ke GitHub → buka <strong>vercel.com</strong> → <em>New Project → Import</em> repository → klik <em>Deploy</em>. Selesai! Anda mendapat URL gratis seperti <code>absensi-anda.vercel.app</code>.</div>
+      </div>
+    </div>
+    <div class="step">
+      <div class="step-num">5</div>
+      <div class="step-content">
+        <div class="step-title">Tambahkan ke Home Screen HP</div>
+        <div class="step-desc"><strong>Android:</strong> Chrome → ⋮ menu → <em>Add to Home screen</em>.<br><strong>iPhone:</strong> Safari → Share → <em>Add to Home Screen</em>.</div>
+      </div>
+    </div>
+
+    <div class="hint-box" style="margin-top:8px;">
+      💡 Untuk demo lokal tanpa Firebase, edit <code>isConfigured</code> menjadi <code>true</code> di file HTML dan data akan tersimpan di browser sementara.
+    </div>
+  </div>`;
+  updateClock();
+}
+
+// ============================================================
+// SCREEN: LOGIN
+// ============================================================
+function renderLogin() {
+  $("app").innerHTML = `
+  <div style="background:linear-gradient(135deg,#1a56db,#1e40af);padding:32px 20px 40px;border-radius:0 0 32px 32px;color:white;text-align:center;">
+    <div style="width:68px;height:68px;background:rgba(255,255,255,0.2);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;">
+      <svg width="34" height="34" fill="none" viewBox="0 0 24 24" stroke="white" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    </div>
+    <div style="font-size:24px;font-weight:700;">AbsensiKu</div>
+    <div style="font-size:14px;opacity:0.8;margin-top:4px;">Sistem Absensi Karyawan Digital</div>
+  </div>
+  <div class="login-wrap">
+    <div class="form-group">
+      <label class="form-label" for="sel-emp">Pilih Nama Karyawan</label>
+      <select class="form-control" id="sel-emp">
+        <option value="">-- Pilih nama Anda --</option>
+        ${EMPLOYEES.map((e,i)=>`<option value="${i}">${e.name} – ${e.dept}</option>`).join("")}
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label" for="pin-inp">PIN Absensi</label>
+      <input class="form-control" type="password" id="pin-inp" maxlength="6" placeholder="Masukkan PIN" inputmode="numeric" />
+    </div>
+    <button class="btn-block btn-block-primary" onclick="doLogin()" style="margin-top:4px;">
+      <svg width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+      Masuk
+    </button>
+    <div class="hint-box" style="margin-top:16px;">
+      <strong>Demo:</strong> Pilih nama karyawan mana saja, PIN masing-masing tersedia di file <code>index.html</code> bagian EMPLOYEES.<br/>
+      Contoh: Ahmad Fauzi → PIN <strong>1234</strong>
+    </div>
+  </div>`;
+}
+
+// ============================================================
+// SCREEN: MAIN
+// ============================================================
+function renderMain() {
+  const u = state.currentUser;
+  const rec = state.todayRecords[u.id] || {};
+  const inDisabled = !!rec.checkIn ? "btn-disabled" : "";
+  const outDisabled = (!rec.checkIn || !!rec.checkOut) ? "btn-disabled" : "";
+
+  $("app").innerHTML = `
+  ${renderHeader(u, rec)}
+  <div style="margin-top:-16px;padding-bottom:24px;">
+    <div class="card" style="margin-top:16px;">
+      <div class="emp-row">
+        <div class="avatar">${u.avatar}</div>
+        <div>
+          <div class="emp-name">${u.name}</div>
+          <div class="emp-dept">${u.dept}</div>
+          <div class="emp-id">ID: ${u.id}</div>
+        </div>
+      </div>
+      <div class="time-grid">
+        <div class="time-box">
+          <div class="time-label">Jam Masuk</div>
+          <div class="time-val" id="disp-in">${rec.checkIn || "–"}</div>
+        </div>
+        <div class="time-box">
+          <div class="time-label">Jam Pulang</div>
+          <div class="time-val" id="disp-out">${rec.checkOut || "–"}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn-primary ${inDisabled}" id="btn-in" onclick="doCheckIn()">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+        Absen Masuk
+      </button>
+      <button class="btn-secondary ${outDisabled}" id="btn-out" onclick="doCheckOut()">
+        <svg width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        Absen Pulang
+      </button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab ${state.currentTab==="log"?"active":""}" onclick="switchTab('log')">Riwayat</button>
+      <button class="tab ${state.currentTab==="stats"?"active":""}" onclick="switchTab('stats')">Statistik</button>
+      <button class="tab ${state.currentTab==="admin"?"active":""}" onclick="switchTab('admin')">Tim</button>
+    </div>
+
+    <div id="tab-content"></div>
+  </div>`;
+
+  updateClock();
+  renderTabContent();
+  listenTodayRecords();
+}
+
+function renderTabContent() {
+  const el = $("tab-content");
+  if (!el) return;
+  if (state.currentTab === "log") el.innerHTML = renderLogTab();
+  else if (state.currentTab === "stats") el.innerHTML = renderStatsTab();
+  else el.innerHTML = renderAdminTab();
+}
+
+function renderLogTab() {
+  const u = state.currentUser;
+  const rec = state.todayRecords[u.id] || {};
+  const items = [];
+  if (rec.checkIn) {
+    items.push(`<div class="log-item">
+      <div class="log-dot ${rec.late ? "log-dot-late" : "log-dot-in"}"></div>
+      <div style="flex:1"><div class="log-name">${u.name}</div><div class="log-sub">Masuk jam ${rec.checkIn}</div></div>
+      <span class="log-tag ${rec.late ? "tag-late" : "tag-in"}">${rec.late ? "Terlambat" : "Tepat Waktu"}</span>
+    </div>`);
+  }
+  if (rec.checkOut) {
+    items.push(`<div class="log-item">
+      <div class="log-dot log-dot-out"></div>
+      <div style="flex:1"><div class="log-name">${u.name}</div><div class="log-sub">Pulang jam ${rec.checkOut}</div></div>
+      <span class="log-tag tag-out">Pulang</span>
+    </div>`);
+  }
+  if (items.length === 0) return `<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">Belum ada aktivitas hari ini</div></div>`;
+  return `<div class="log-wrap">${items.join("")}</div>`;
+}
+
+function renderStatsTab() {
+  const u = state.currentUser;
+  const records = state.todayRecords;
+  let hadir = 0, telat = 0;
+  // Hitung statistik dari semua record (bisa diperluas ke multi-hari)
+  if (records[u.id] && records[u.id].checkIn) { hadir = 1; if (records[u.id].late) telat = 1; }
+  const workDays = 22;
+  const pct = Math.round((hadir / workDays) * 100);
+  const weekDays = [
+    {day:"Sen", pct:100}, {day:"Sel", pct:100}, {day:"Rab", pct:80},
+    {day:"Kam", pct:100}, {day:"Jum", pct: hadir ? 100 : 0}
+  ];
+  return `
+  <div class="log-wrap">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-num" style="color:var(--blue)">${hadir}</div><div class="stat-lbl">Hari Hadir</div><div class="stat-trend trend-up">${hadir > 0 ? "✓ Aktif" : ""}</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--red)">${telat}</div><div class="stat-lbl">Hari Terlambat</div><div class="stat-trend trend-dn">${telat > 0 ? "⚠ Perlu diperbaiki" : ""}</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--amber)">0</div><div class="stat-lbl">Hari Izin</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)">${pct}%</div><div class="stat-lbl">Kehadiran Bulan Ini</div><div class="stat-trend ${pct>=80?"trend-up":"trend-dn"}">${pct>=80?"✓ Sangat baik":"Perlu ditingkatkan"}</div></div>
+    </div>
+    <div class="card" style="margin-top:0;">
+      <div style="font-size:13px;font-weight:600;color:var(--gray-600);margin-bottom:12px;">Kehadiran minggu ini</div>
+      ${weekDays.map(d=>`<div class="bar-item"><div class="bar-header"><span>${d.day}</span><span>${d.pct}%</span></div><div class="bar-track"><div class="bar-fill" style="width:${d.pct}%"></div></div></div>`).join("")}
+    </div>
+  </div>`;
+}
+
+function renderAdminTab() {
+  const recs = state.todayRecords;
+  const rows = EMPLOYEES.map(emp => {
+    const r = recs[emp.id];
+    let dotCls, tagCls, tagTxt;
+    if (!r || !r.checkIn) { dotCls="log-dot-absent"; tagCls="tag-absent"; tagTxt="Belum Absen"; }
+    else if (!r.checkOut) { dotCls="log-dot-in"; tagCls="tag-working"; tagTxt="Bekerja"; }
+    else { dotCls="log-dot-out"; tagCls="tag-out"; tagTxt="Sudah Pulang"; }
+    const timeStr = r && r.checkIn ? r.checkIn + (r.checkOut ? " – " + r.checkOut : "") : "–";
+    return `<div class="log-item">
+      <div class="log-dot ${dotCls}"></div>
+      <div style="flex:1"><div class="log-name">${emp.name}</div><div class="log-sub">${emp.dept} · ${timeStr}</div></div>
+      <span class="log-tag ${tagCls}">${tagTxt}</span>
+    </div>`;
+  });
+  const csv = buildCSV();
+  const blob = new Blob([csv], {type:"text/csv"});
+  const url = URL.createObjectURL(blob);
+  return `
+  <div class="log-wrap">
+    ${rows.join("")}
+    <a href="${url}" download="absensi-${getTodayKey()}.csv" style="text-decoration:none;">
+      <button class="btn-block btn-block-outline" style="margin-top:4px;">
+        <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Ekspor Laporan CSV
+      </button>
+    </a>
+    <button class="btn-block btn-block-danger" onclick="doLogout()" style="margin-top:8px;">
+      <svg width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Keluar
+    </button>
+  </div>`;
+}
+
+// ============================================================
+// FIREBASE: READ / WRITE
+// ============================================================
+function listenTodayRecords() {
+  if (!db) return;
+  const today = getTodayKey();
+  const rRef = ref(db, "records/" + today);
+  onValue(rRef, (snap) => {
+    state.todayRecords = snap.val() || {};
+    renderTabContent();
+    updateStatusBadge();
+    updateTimeDisplay();
+    updateButtons();
+  });
+}
+
+async function writeRecord(empId, data) {
+  if (!db) {
+    // Fallback: simpan di memori saja
+    const today = getTodayKey();
+    if (!state.todayRecords[empId]) state.todayRecords[empId] = {};
+    Object.assign(state.todayRecords[empId], data);
+    renderTabContent();
+    updateStatusBadge();
+    updateTimeDisplay();
+    updateButtons();
+    return;
+  }
+  const today = getTodayKey();
+  const recRef = ref(db, "records/" + today + "/" + empId);
+  const snap = await get(recRef);
+  const existing = snap.val() || {};
+  await set(recRef, { ...existing, ...data });
+}
+
+function updateStatusBadge() {
+  const u = state.currentUser;
+  if (!u) return;
+  const rec = state.todayRecords[u.id] || {};
+  const badge = getStatusBadge(rec);
+  const pills = document.querySelectorAll(".status-pill");
+  pills.forEach(p => {
+    p.className = "status-pill " + badge.cls;
+    p.innerHTML = `<div class="dot ${badge.dotCls}"></div>${badge.text}`;
+  });
+}
+
+function updateTimeDisplay() {
+  const u = state.currentUser;
+  if (!u) return;
+  const rec = state.todayRecords[u.id] || {};
+  const dIn = $("disp-in"); const dOut = $("disp-out");
+  if (dIn) dIn.textContent = rec.checkIn || "–";
+  if (dOut) dOut.textContent = rec.checkOut || "–";
+}
+
+function updateButtons() {
+  const u = state.currentUser;
+  if (!u) return;
+  const rec = state.todayRecords[u.id] || {};
+  const btnIn = $("btn-in"); const btnOut = $("btn-out");
+  if (btnIn) btnIn.classList.toggle("btn-disabled", !!rec.checkIn);
+  if (btnOut) btnOut.classList.toggle("btn-disabled", !rec.checkIn || !!rec.checkOut);
+}
+
+// ============================================================
+// ACTIONS
+// ============================================================
+window.doLogin = function() {
+  const selIdx = $("sel-emp").value;
+  const pin = $("pin-inp").value.trim();
+  if (selIdx === "") { showToast("Pilih nama karyawan terlebih dahulu"); return; }
+  const emp = EMPLOYEES[parseInt(selIdx)];
+  if (pin !== emp.pin) { showToast("PIN salah, coba lagi"); return; }
+  state.currentUser = emp;
+  renderMain();
+  showToast("Selamat datang, " + emp.name.split(" ")[0] + "! 👋");
+};
+
+window.doLogout = function() {
+  state.currentUser = null;
+  state.todayRecords = {};
+  renderLogin();
+};
+
+window.doCheckIn = async function() {
+  const u = state.currentUser;
+  const rec = state.todayRecords[u.id] || {};
+  if (rec.checkIn) { showToast("Sudah absen masuk hari ini"); return; }
+  const t = nowTimeStr();
+  const now = new Date();
+  const late = now.getHours() >= JAM_MASUK_BATAS || (now.getHours() === JAM_MASUK_BATAS && now.getMinutes() > 0);
+  await writeRecord(u.id, { checkIn: t, late, empName: u.name, dept: u.dept, empId: u.id });
+  showToast(late ? "⚠️ Terlambat — masuk jam " + t : "✅ Absen masuk berhasil jam " + t);
+};
+
+window.doCheckOut = async function() {
+  const u = state.currentUser;
+  const rec = state.todayRecords[u.id] || {};
+  if (!rec.checkIn) { showToast("Belum absen masuk"); return; }
+  if (rec.checkOut) { showToast("Sudah absen pulang hari ini"); return; }
+  const t = nowTimeStr();
+  await writeRecord(u.id, { checkOut: t });
+  showToast("✅ Absen pulang berhasil jam " + t);
+};
+
+window.switchTab = function(tab) {
+  state.currentTab = tab;
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  const tabs = ["log","stats","admin"];
+  const tabEls = document.querySelectorAll(".tab");
+  tabEls[tabs.indexOf(tab)]?.classList.add("active");
+  renderTabContent();
+};
+
+function buildCSV() {
+  const today = getTodayKey();
+  let csv = "Tanggal,ID Karyawan,Nama,Departemen,Jam Masuk,Jam Pulang,Status\n";
+  EMPLOYEES.forEach(emp => {
+    const r = state.todayRecords[emp.id] || {};
+    const masuk = r.checkIn || "-";
+    const pulang = r.checkOut || "-";
+    const status = !r.checkIn ? "Tidak Hadir" : r.late ? "Terlambat" : "Hadir";
+    csv += `"${today}","${emp.id}","${emp.name}","${emp.dept}","${masuk}","${pulang}","${status}"\n`;
+  });
+  return csv;
+}
+
+// ============================================================
+// INIT
+// ============================================================
+setTimeout(() => {
+  if (!isConfigured) {
+    renderConfig();
+  } else {
+    renderLogin();
+  }
+}, 600);
+</script>
+</body>
+</html>
